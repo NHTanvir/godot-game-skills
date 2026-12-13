@@ -1,0 +1,9 @@
+{
+  "name": "godot-game-skills",
+  "version": "0.1.0",
+  "description": "Skills and checks that help agents build Godot 4 games that run",
+  "author": { "name": "NHTanvir", "url": "https://github.com/NHTanvir" },
+  "homepage": "https://github.com/NHTanvir/godot-game-skills",
+  "repository": "https://github.com/NHTanvir/godot-game-skills",
+  "license": "MIT"
+}
