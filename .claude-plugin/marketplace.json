@@ -1,0 +1,7 @@
+{
+  "name": "godot-game-skills",
+  "owner": { "name": "NHTanvir", "url": "https://github.com/NHTanvir" },
+  "plugins": [
+    { "name": "godot-game-skills", "source": "./", "description": "Skills and checks that help agents build Godot 4 games that run", "version": "0.1.0" }
+  ]
+}
