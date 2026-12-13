@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install --upgrade "pip>=25.1"
+      - run: pip install --group dev
+      - run: ruff check .
+      - run: pytest
+  godot:
+    # Loads and compiles both templates in the real engine. The build and its checksum are pinned:
+    # the checksum comes from SHA512-SUMS.txt of the same release.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Download Godot and check its SHA-512
+        run: |
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          mkdir "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${name}.zip"
+          echo "${GODOT_SHA512}  godot.zip" | sha512sum --check --strict
+          unzip -q godot.zip
+          chmod +x "$name"
+          echo "GODOT=$PWD/$name" >> "$GITHUB_ENV"
+      - run: python skills/godot-run/scripts/godot_check.py templates/2d-platformer
+      - run: python skills/godot-run/scripts/godot_check.py templates/top-down
+      - name: A broken script must fail the check
+        run: |
+          printf 'extends Node\n\nfunc _ready() -> void:\n\tvar x: int = "text"\n' > templates/top-down/scripts/broken.gd
+          code=0
+          python skills/godot-run/scripts/godot_check.py templates/top-down --json > report.json || code=$?
+          cat report.json
+          test "$code" = 1
+          grep -q 'res://scripts/broken.gd' report.json
