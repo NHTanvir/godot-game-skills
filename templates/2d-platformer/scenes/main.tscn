@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="3_coin"]
+[ext_resource type="AudioStream" path="res://audio/coin.wav" id="4_coin_sound"]
+
+[sub_resource type="RectangleShape2D" id="Shape_ground"]
+size = Vector2(960, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_ledge"]
+size = Vector2(200, 20)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(480, 520)
+
+[node name="Shape" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="Visual" type="Polygon2D" parent="Ground"]
+color = Color(0.25, 0.3, 0.35, 1)
+polygon = PackedVector2Array(-480, -20, 480, -20, 480, 20, -480, 20)
+
+[node name="Ledge" type="StaticBody2D" parent="."]
+position = Vector2(620, 420)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledge"]
+shape = SubResource("Shape_ledge")
+
+[node name="Visual" type="Polygon2D" parent="Ledge"]
+color = Color(0.25, 0.3, 0.35, 1)
+polygon = PackedVector2Array(-100, -10, 100, -10, 100, 10, -100, 10)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(160, 440)
+
+[node name="Coin1" parent="." instance=ExtResource("3_coin")]
+position = Vector2(380, 480)
+
+[node name="Coin2" parent="." instance=ExtResource("3_coin")]
+position = Vector2(620, 380)
+
+[node name="CoinSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_coin_sound")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 200.0
+offset_bottom = 40.0
+text = "Coins: 0"
