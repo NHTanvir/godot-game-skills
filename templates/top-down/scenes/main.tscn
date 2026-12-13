@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
+[ext_resource type="AudioStream" path="res://audio/hit.wav" id="4_hit"]
+
+[sub_resource type="RectangleShape2D" id="Shape_wall"]
+size = Vector2(40, 200)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Wall" type="StaticBody2D" parent="."]
+position = Vector2(480, 270)
+
+[node name="Shape" type="CollisionShape2D" parent="Wall"]
+shape = SubResource("Shape_wall")
+
+[node name="Visual" type="Polygon2D" parent="Wall"]
+color = Color(0.25, 0.3, 0.35, 1)
+polygon = PackedVector2Array(-20, -100, 20, -100, 20, 100, -20, 100)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(200, 270)
+
+[node name="Enemy" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_enemy")]
+position = Vector2(760, 120)
+target = NodePath("../Player")
+
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_hit")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="HealthLabel" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 200.0
+offset_bottom = 40.0
+text = "Health: 3"
+
+[connection signal="health_changed" from="Player" to="." method="_on_player_health_changed"]
