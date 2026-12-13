@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://art/gone.png" id="1_a"]
+[ext_resource type="Script" path="res://Player.gd" id="1_a"]
+
+[node name="Root" type="Node2D"]
+texture = ExtResource("9_x")
+
+[node name="Body" type="KinematicBody2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="Bodyy"]
+shape = SubResource("nope")
+
+[connection signal="pressed" from="Button" to="." method="_on_pressed"]
